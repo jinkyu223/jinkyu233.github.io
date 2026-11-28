@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>약수·최대공약수·최소공배수 탐험</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6fb;--grid:#dbe4f3;--card:#fff;--ink:#16213a;--mut:#56617d;--line:#c9d4ea;--pri:#2447c7;--priS:#e3eaff;--ok:#12703f;--okS:#d9f4e4;--no:#b4380b;--noS:#ffe6d8;--sel:#ffeaa0;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1526;--grid:#1b2542;--card:#182038;--ink:#eaf0ff;--mut:#9fb0d6;--line:#2f3d63;--pri:#8fa8ff;--priS:#243060;--ok:#6fe0a2;--okS:#173a2a;--no:#ffa27a;--noS:#47241a;--sel:#5b4a10;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1526;--grid:#1b2542;--card:#182038;--ink:#eaf0ff;--mut:#9fb0d6;--line:#2f3d63;--pri:#8fa8ff;--priS:#243060;--ok:#6fe0a2;--okS:#173a2a;--no:#ffa27a;--noS:#47241a;--sel:#5b4a10;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--ink);background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;line-height:1.6}
+.wrap{max-width:860px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:clamp(1.4rem,4.5vw,2rem);font-weight:900;margin:8px 0 2px;letter-spacing:-.02em}
+.sub{color:var(--mut);margin:0 0 14px}
+#stepper{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.st{flex:1 0 auto;display:flex;align-items:center;gap:6px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px 6px 6px;font:inherit;font-size:.85rem;cursor:pointer;white-space:nowrap}
+.st b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--priS);color:var(--pri);font-size:.85rem}
+.st.on{border-color:var(--pri);background:var(--priS);font-weight:700}
+.st.dn b{background:var(--ok);color:var(--card)}
+.panel{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:18px;margin-top:10px;box-shadow:5px 5px 0 var(--pri)}
+h2{margin:0 0 6px;font-size:1.25rem}
+h3{margin:0 0 8px;font-size:1.05rem}
+.lead{margin:0 0 14px;color:var(--mut)}
+.box{border:1.5px dashed var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{position:relative;min-width:44px;height:44px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:700 1rem inherit;font-family:inherit;cursor:pointer}
+.chip.sel{background:var(--sel);border-color:var(--ink)}
+.chip.ok{background:var(--okS);border-color:var(--ok);color:var(--ok)}
+.chip.no{background:var(--noS);border-color:var(--no);color:var(--no)}
+.chip.dv{background:var(--sel);border-color:var(--ink)}.chip.dv::after{content:"△";position:absolute;top:-1px;right:3px;font-size:.65rem}
+.chip.ok::after{content:"✓";position:absolute;top:-1px;right:3px;font-size:.65rem}
+.chip.no::after{content:"✕";position:absolute;top:-1px;right:3px;font-size:.65rem}
+.btn{border:2px solid var(--ink);background:var(--pri);color:var(--card);border-radius:8px;padding:8px 16px;font:700 .95rem inherit;font-family:inherit;cursor:pointer}
+.btn.g{background:var(--card);color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;align-items:center}
+.pill{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:4px 12px;font:inherit;cursor:pointer}
+.pill.on{border-color:var(--pri);background:var(--priS);font-weight:700}
+.fb{font-weight:700}.fb.ok,.sum.ok{color:var(--ok)}.fb.no,.sum.no{color:var(--no)}
+.sum{margin:10px 0 0;font-weight:500}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:320px}
+td{border:1px solid var(--line);padding:6px 10px}
+tr.ok td:last-child{color:var(--ok);font-weight:700}tr.no td:last-child{color:var(--no);font-weight:700}
+input[type=number],input[type=text]{width:100px;font:700 1.1rem inherit;font-family:inherit;padding:6px 10px;border:2px solid var(--ink);border-radius:8px;background:var(--card);color:var(--ink)}
+.cust input{width:170px}.hint{color:var(--mut);font-size:.85rem}.cust{margin-bottom:6px}
+.chip.dim{opacity:.35}.lad{width:auto;min-width:150px}.lad td{border:none;font-size:1.1rem;font-weight:700;padding:2px 12px}.lad td:first-child{text-align:right;color:var(--pri)}.lad td:last-child{border-left:2px solid var(--ink)}
+.nav{display:flex;justify-content:space-between;margin-top:14px}
+.done{background:var(--okS);border:2px solid var(--ok);border-radius:8px;padding:10px 14px;margin-top:12px;font-weight:700;color:var(--ok)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>약수와 공약수·공배수 탐험</h1>
+<p class="sub">약수와 소인수분해를 거쳐 최대공약수·최소공배수까지, 직접 나눠 보며 찾아봐요.</p>
+<div id="stepper"></div>
+<div class="panel"><div id="main"></div></div>
+<div class="nav"><button class="btn g" id="pv" onclick="go(-1)">이전 단계</button><button class="btn" id="nx" onclick="go(1)">다음 단계</button></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const rng=(a,b)=>Array.from({length:Math.max(0,b-a+1)},(_,i)=>a+i);
+const gcd=(a,b)=>b?gcd(b,a%b):a, lcm=(a,b)=>a/gcd(a,b)*b;
+const gOf=a=>a.reduce((x,y)=>gcd(x,y)), lOf=a=>a.reduce((x,y)=>lcm(x,y));
+const divs=n=>rng(1,n).filter(k=>n%k===0);
+const PRE={1:[[36],[60]],2:[[36],[60]],g:[[24,36],[48,72,120]],l:[[12,18],[8,12,20]]};
+const LIM={1:{n:[1,1],lo:2,hi:100,h:'2~100 사이 자연수 1개'},2:{n:[1,1],lo:2,hi:120,h:'2~120 사이 자연수 1개'},g:{n:[2,3],lo:2,hi:120,h:'2~120 사이 자연수 2~3개'},l:{n:[2,3],lo:2,hi:60,h:'2~60 사이 자연수 2~3개'}};
+const T=['약수 구하기','소인수분해','최대공약수','공약수 확인','최소공배수','공배수 확인'];
+const C={};for(const t in PRE)C[t]={k:0,a:PRE[t][0],txt:'',err:''};
+const S={step:1,done:{},r1:{},m1:{},ok1:{},f:{},g:{res:{},m:null,f:null,a:''},v4:{},l:{res:{},m:null,f:null,a:''},v6:{}};
+const row=(a,b)=>{const ok=a%b===0;return `<tr class="${ok?'ok':'no'}"><td>${a} ÷ ${b}</td><td>몫 ${Math.floor(a/b)}, 나머지 ${a%b}</td><td>${ok?'✓ 나누어떨어짐':'✕ 나머지가 남음'}</td></tr>`};
+const chip=(k,c,fn,x='')=>`<button class="chip ${c}" onclick="${fn}(${x}${k})">${k}</button>`;
+const ans=(t,label)=>{const o=t=='g'?S.g:S.l;return `<div class="row"><label>${label} <input type="number" min="1" value="${o.a}" oninput="${t=='g'?'S.g':'S.l'}.a=this.value"></label><button class="btn" onclick="ck('${t}')">정답 확인</button><span class="fb ${o.f&&o.f.ok?'ok':'no'}">${o.f?o.f.t:''}</span></div>`};
+const fin=()=>Object.keys(S.done).length==6?`<div class="done">🎉 6단계를 모두 마쳤어요! 다음 시간에는 소인수분해를 이용해 최대공약수와 최소공배수를 구해 봐요.</div>`:'';
+const sel=t=>{const c=C[t];return `<div class="pills"><span>수 세트:</span>`+PRE[t].map((a,i)=>`<button class="pill ${c.k===i?'on':''}" onclick="pick('${t}',${i})">예시 ${i?'B':'A'}: ${a.join(', ')}</button>`).join('')+`<button class="pill ${c.k=='c'?'on':''}" onclick="useCustom('${t}')">✏️ 직접 입력</button></div>`+(c.k=='c'?`<div class="row cust"><input id="ci${t}" type="text" inputmode="numeric" placeholder="예: 18 30" value="${c.txt}" onkeydown="if(event.key=='Enter')this.nextElementSibling.click()"><button class="btn" onclick="applyC('${t}',document.getElementById('ci${t}').value)">이 수로 하기</button><span class="hint">${LIM[t].h} (띄어쓰기나 쉼표로 구분)</span></div>${c.err?`<p class="fb no">${c.err}</p>`:''}<p class="sum">지금 수: <b>${c.a.join(', ')}</b></p>`:'')};
+function reset(t){if(t=='g'){S.g={res:{},m:null,f:null,a:''};S.v4={}}if(t=='l'){S.l={res:{},m:null,f:null,a:''};S.v6={}}}
+function pick(t,i){C[t]={k:i,a:PRE[t][i],txt:C[t].txt,err:''};reset(t);render()}
+function useCustom(t){C[t].k='c';C[t].err='';render()}
+function applyC(t,txt){const c=C[t],L=LIM[t];c.txt=txt;c.k='c';
+ const arr=[...new Set(txt.split(/[\s,]+/).filter(Boolean).map(Number))];let e='';
+ if(arr.length<L.n[0]||arr.length>L.n[1]||arr.some(x=>!Number.isInteger(x)||x<L.lo||x>L.hi))e=`${L.h}를 입력해 주세요.`;
+ else if(t=='l'&&lOf(arr)/Math.max(...arr)>40)e='최소공배수가 너무 커요. 더 작은 수로 해 보세요.';
+ if(e){c.err=e}else{c.err='';c.a=arr;reset(t)}render()}
+
+function r1(){const n=C[1].a[0],res=S.r1[n]||{},m=S.m1[n],f=S.ok1[n];
+ const found=Object.keys(res).filter(k=>res[k]).map(Number).sort((a,b)=>a-b);
+ return `<h2>1단계 · 약수 구하기</h2><p class="lead">어떤 수를 나누어떨어지게 하는(나머지가 0인) 수가 약수예요. 약수일 것 같은 수를 눌러 보세요. 직접 나눈 몫과 나머지를 알려 줄게요. 약수는 짝이 있다는 점을 이용해 보세요!</p>`+sel('1')+`
+ <div class="chips">${rng(1,n).map(k=>chip(k,res[k]===true?'ok':res[k]===false?'no':'','t1')).join('')}</div>
+ <div class="box" style="min-height:70px">${m?(m.r===0?`<b>${n} ÷ ${m.k} = 몫 ${m.q}, 나머지 0</b><br>나누어떨어지니 <b>${m.k}는 ${n}의 약수</b>예요. ${m.k}×${m.q}=${n}이니 ${m.q}도 약수겠죠?`:`<b>${n} ÷ ${m.k} = 몫 ${m.q}, 나머지 ${m.r}</b><br>나머지가 0이 아니니 ${m.k}는 약수가 아니에요.`):'칸을 눌러 나누어 보세요.'}</div>
+ <p>찾은 약수: <b>${found.join(', ')||'아직 없음'}</b></p>
+ <div class="row"><button class="btn" onclick="c1()">다 찾았어요</button><span class="fb ${f&&f.ok?'ok':'no'}">${f?f.t:''}</span></div>`+fin()}
+function t1(k){const n=C[1].a[0];(S.r1[n]=S.r1[n]||{})[k]=n%k===0;S.m1[n]={k,q:Math.floor(n/k),r:n%k};S.ok1[n]=null;render()}
+function c1(){const n=C[1].a[0],res=S.r1[n]||{},miss=divs(n).filter(k=>res[k]!==true);
+ S.ok1[n]=miss.length?{ok:0,t:`아직 찾지 못한 약수가 ${miss.length}개 있어요. 찾은 약수의 짝을 생각해 보세요.`}:{ok:1,t:`정답! ${n}의 약수는 모두 ${divs(n).length}개예요.`};
+ if(!miss.length)S.done[1]=1;render()}
+
+const isP=k=>k>1&&divs(k).length==2;
+const pf=n=>{const o=[];let m=n;for(let p=2;p<=m;p++){let e=0;while(m%p==0){m/=p;e++}if(e)o.push([p,e])}return o};
+const pw=(p,e)=>e>1?p+String(e).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join(''):''+p;
+function r1(){const n=C[1].a[0],res=S.r1[n]||{},f=S.ok1[n],fd=Object.keys(res).filter(k=>res[k]!='x').map(Number).sort((a,b)=>a-b);
+ return `<h2>1단계 · 약수 구하기</h2><p class="lead">어떤 수를 나누어떨어지게 하는(나머지가 0인) 수가 약수예요. 약수일 것 같은 수를 눌러 보세요. 직접 나눈 몫과 나머지를 알려 줄게요. 약수는 짝이 있다는 점을 이용해 보세요!</p>`+sel('1')+
+ `<div class="chips">${rng(1,n).map(k=>chip(k,{p:'ok',c:'ok',x:'no'}[res[k]]||'','t1')).join('')}</div>
+ <p class="hint">✓ 약수 · ✕ 약수가 아님</p>
+ <div class="box" style="min-height:70px">${S.m1[n]||'칸을 눌러 나누어 보세요.'}</div>
+ <p>찾은 약수: <b>${fd.join(', ')||'아직 없음'}</b></p>
+ <div class="row"><button class="btn" onclick="c1()">다 찾았어요</button><span class="fb ${f&&f.ok?'ok':'no'}">${f?f.t:''}</span></div>`+fin()}
+function t1(k){const n=C[1].a[0],q=Math.floor(n/k),r=n%k;let t,c;
+ if(r){c='x';t=`<b>${n} ÷ ${k} = 몫 ${q}, 나머지 ${r}</b><br>나머지가 0이 아니니 ${k}는 약수가 아니에요.`}
+ else{c=isP(k)?'p':'c';t=`<b>${n} ÷ ${k} = 몫 ${q}, 나머지 0</b><br>나누어떨어지니 <b>${k}는 ${n}의 약수</b>예요. ${k}×${q}=${n}이니 ${q}도 약수겠죠?`+(c=='p'?`<br>(${k}는 약수가 1과 ${k}뿐인 소수이기도 해요.)`:'')}
+ (S.r1[n]=S.r1[n]||{})[k]=c;S.m1[n]=t;S.ok1[n]=null;render()}
+function c1(){const n=C[1].a[0],res=S.r1[n]||{},d=divs(n),miss=d.filter(k=>!res[k]||res[k]=='x');
+ S.ok1[n]=miss.length?{ok:0,t:`아직 찾지 못한 약수가 ${miss.length}개 있어요. 찾은 약수의 짝을 생각해 보세요.`}:{ok:1,t:`정답! ${n}의 약수는 모두 ${d.length}개예요.`};
+ if(!miss.length)S.done[1]=1;render()}
+
+const F=n=>S.f[n]||(S.f[n]={cur:n,fac:[],msg:''});
+function r2(){const n=C[2].a[0],o=F(n),end=o.cur==1,g={};o.fac.forEach(p=>g[p]=(g[p]||0)+1);
+ const expr=Object.keys(g).map(p=>pw(+p,g[p])).join(' × ');
+ let c=n;const lad=o.fac.map(p=>{const r=`<tr><td>${p}</td><td>${c}</td></tr>`;c/=p;return r}).join('')+`<tr><td></td><td>${o.cur}</td></tr>`;
+ return `<h2>2단계 · 소인수분해 하기</h2><p class="lead">소수로 나누어 몫이 1이 될 때까지 계속 나눠요. 나누어떨어지는 소수를 눌러 보세요. 소수가 아닌 수나 나누어떨어지지 않는 수를 누르면 이유를 알려 줘요.</p>`+sel('2')+
+ `<div class="chips">${rng(2,n).map(k=>chip(k,k>o.cur?'dim':'','t2')).join('')}</div>
+ <div class="box tw"><div class="row" style="align-items:flex-start;gap:24px"><table class="lad">${lad}</table><div style="flex:1;min-width:200px">${o.msg||'나누어떨어지는 소수를 눌러 보세요.'}</div></div></div>
+ <div class="row"><button class="btn g" onclick="undo2()" ${o.fac.length?'':'disabled'}>한 단계 되돌리기</button><button class="btn g" onclick="S.f[${n}]=null;render()">처음부터</button></div>`+
+ (end?`<p class="sum ok">몫이 1이 되었어요! ${n} = ${o.fac.join(' × ')}${o.fac.length>1?` = ${expr}`:''}<br>소인수: ${Object.keys(g).join(', ')}${o.fac.length==1?` (${n}은 소수라서 더 쪼갤 수 없어요)`:''}</p>`:'')+fin()}
+function t2(k){tf(C[2].a[0],k)}
+function tf(n,k){const o=F(n);if(o.cur==1)return;const q=Math.floor(o.cur/k),r=o.cur%k;
+ if(!isP(k))o.msg=`<b>${k}는 소수가 아니에요.</b> 약수가 ${divs(k).join(', ')}이니 합성수예요. 소수로 나눠 보세요.`;
+ else if(k>o.cur)o.msg=`${k}는 지금 수 ${o.cur}보다 커서 나눌 수 없어요.`;
+ else if(r)o.msg=`<b>${o.cur} ÷ ${k} = 몫 ${q}, 나머지 ${r}</b><br>나누어떨어지지 않아요.`;
+ else{o.msg=`<b>${o.cur} ÷ ${k} = 몫 ${q}, 나머지 0</b><br>${k}는 소인수예요! ${q>1?`이제 몫 ${q}을(를) 계속 나눠요.`:'몫이 1이 되었어요.'}`;o.fac.push(k);o.cur=q;if(q==1)S.done[2]=1}
+ render()}
+function undo2(){const o=F(C[2].a[0]);if(o.fac.length){o.cur*=o.fac.pop();o.msg=''}render()}
+
+const lad=n=>{const o=F(n);let c=n;return `<table class="lad">`+o.fac.map(p=>{const r=`<tr><td>${p}</td><td>${c}</td></tr>`;c/=p;return r}).join('')+`<tr><td></td><td>${o.cur}</td></tr></table>`};
+const expOf=n=>{const g={};F(n).fac.forEach(p=>g[p]=(g[p]||0)+1);return g};
+const fexpr=n=>Object.entries(expOf(n)).map(([p,e])=>pw(+p,e)).join(' × ');
+const fcard=n=>{const o=F(n);return `<div class="box"><h3>${n}을(를) 소인수분해해요</h3><div class="chips">${rng(2,n).filter(isP).map(k=>chip(k,k>o.cur?'dim':'','tf',n+',')).join('')}</div><div class="row" style="align-items:flex-start;gap:20px">${lad(n)}<div style="flex:1;min-width:180px">${o.msg||'나누어떨어지는 소수를 눌러 보세요.'}</div></div><div class="row"><button class="btn g" onclick="undoN(${n})" ${o.fac.length?'':'disabled'}>한 단계 되돌리기</button></div>${o.cur==1?`<p class="sum ok">${n} = ${o.fac.join(' × ')}${o.fac.length>1?` = ${fexpr(n)}`:''}</p>`:''}</div>`};
+function undoN(n){const o=F(n);if(o.fac.length){o.cur*=o.fac.pop();o.msg=''}render()}
+function build(t){const ns=C[t].a,g=t=='g',o=S[t];
+ if(!ns.every(n=>F(n).cur==1))return `<p class="hint">위의 수를 모두 소인수분해하면 다음 활동이 나타나요.</p>`;
+ const ps=[...new Set(ns.flatMap(n=>Object.keys(expOf(n))))].map(Number).sort((a,b)=>a-b),X=o.x||(o.x={});
+ return `<div class="box tw"><h3>② 소인수마다 곱할 지수 정하기</h3><p class="lead">${g?'모든 수에 공통으로 들어 있는 만큼만 곱해요. 각 소인수가 몇 번씩 들어 있는지 비교해 보세요.':'어떤 수로든 나누어떨어지려면 모든 수의 소인수를 다 포함해야 해요. 각 소인수가 가장 많이 들어 있는 만큼 곱해요.'}</p>
+ <table><tr><td>소인수</td>${ns.map(n=>`<td>${n}</td>`).join('')}<td>내가 곱할 지수</td></tr>`+
+ ps.map(p=>`<tr><td><b>${p}</b></td>${ns.map(n=>{const e=expOf(n)[p]||0;return `<td>${e?pw(p,e):'없음'}</td>`}).join('')}<td><input type="number" min="0" max="9" style="width:70px" value="${X[p]===undefined?'':X[p]}" oninput="S.${t}.x[${p}]=this.value"></td></tr>`).join('')+
+ `</table><div class="row" style="margin-top:10px"><button class="btn" onclick="ck2('${t}')">${g?'최대공약수':'최소공배수'} 확인</button></div>${o.f?`<p class="sum ${o.f.ok?'ok':'no'}">${o.f.t}</p>`:''}</div>`}
+function ck2(t){const ns=C[t].a,g=t=='g',o=S[t],X=o.x||{},m=[];
+ const ps=[...new Set(ns.flatMap(n=>Object.keys(expOf(n))))].map(Number).sort((a,b)=>a-b);
+ ps.forEach(p=>{const es=ns.map(n=>expOf(n)[p]||0),tg=g?Math.min(...es):Math.max(...es),v=X[p]===undefined||X[p]===''?null:+X[p];
+  if(v===null)m.push(`${p}의 지수를 입력해 주세요.`);
+  else if(v!==tg)m.push(g?(v>tg?`${p}의 지수를 ${v}(으)로 하면 너무 커요. 모든 수에 ${p}이(가) ${v}번씩 들어 있지는 않아요.`:`${p}의 지수를 ${v}(으)로 하면 너무 작아요. 모든 수에 공통으로 더 들어 있어요.`):(v<tg?`${p}의 지수를 ${v}(으)로 하면 너무 작아요. ${p}이(가) ${tg}번 들어 있는 수로 나누어떨어지지 않아요.`:`${p}의 지수를 ${v}(으)로 하면 너무 커요. 더 작아도 모든 수의 배수가 돼요.`))});
+ if(m.length)o.f={ok:0,t:m.join(' ')};
+ else{const A=g?gOf(ns):lOf(ns);o.f={ok:1,t:`정답! ${ps.map(p=>pw(p,g?Math.min(...ns.map(n=>expOf(n)[p]||0)):Math.max(...ns.map(n=>expOf(n)[p]||0)))).join(' × ')} = ${A}. ${g?'최대공약수':'최소공배수'}는 ${A}예요!`};S.done[g?3:5]=1}
+ render()}
+function r3(){return `<h2>3단계 · 소인수분해로 최대공약수 찾기</h2><p class="lead">① 각 수를 2단계처럼 소수로 나누어 소인수분해해요. ② 모든 수에 공통으로 들어 있는 소인수를, 공통으로 들어 있는 횟수(가장 작은 지수)만큼 곱하면 최대공약수예요.</p>`+sel('g')+C.g.a.map(n=>fcard(n)).join('')+build('g')+fin()}
+
+function r4(){const ns=C.g.a,g=gOf(ns),all=ns.every(x=>S.v4[x]),qs=ns.map(x=>x/g);
+ return `<h2>4단계 · 최대공약수가 정말 나누는지 확인</h2><p class="lead">최대공약수 <b>${g}</b>로 각 수를 직접 나눠 봐요. 버튼을 눌러 하나씩 확인하세요.</p>`+sel('g')+
+ `<div class="box tw"><table>${ns.map(x=>S.v4[x]?row(x,g):`<tr><td>${x} ÷ ${g}</td><td colspan="2"><button class="btn" onclick="rv4(${x})">나눠 보기</button></td></tr>`).join('')}</table>`+
+ (all?`<p class="sum ok">나머지가 모두 0이에요. ${ns.map((x,i)=>`${x}=${g}×${qs[i]}`).join(', ')}.<br>그리고 몫 ${qs.join(', ')}은 1 말고 공통으로 나누는 수가 없어요. 그래서 ${g}보다 더 큰 공약수는 없고, ${g}가 최대공약수예요!</p>`:'')+`</div>`+fin()}
+function rv4(x){S.v4[x]=1;if(C.g.a.every(y=>S.v4[y]))S.done[4]=1;render()}
+
+function r5(){return `<h2>5단계 · 소인수분해로 최소공배수 찾기</h2><p class="lead">① 각 수를 소수로 나누어 소인수분해해요. ② 모든 수의 소인수를 빠짐없이, 가장 많이 들어 있는 횟수(가장 큰 지수)만큼 곱하면 최소공배수예요.</p>`+sel('l')+C.l.a.map(n=>fcard(n)).join('')+build('l')+fin()}
+
+function r6(){const ns=C.l.a,l=lOf(ns),m=Math.max(...ns),all=ns.every(x=>S.v6[x]),sm=rng(1,l/m-1).map(j=>m*j);
+ return `<h2>6단계 · 최소공배수로 나누어지는지 확인</h2><p class="lead">최소공배수 <b>${l}</b>을 각 수로 나눠 봐요. 버튼을 눌러 하나씩 확인하세요.</p>`+sel('l')+
+ `<div class="box tw"><table>${ns.map(x=>S.v6[x]?row(l,x):`<tr><td>${l} ÷ ${x}</td><td colspan="2"><button class="btn" onclick="rv6(${x})">나눠 보기</button></td></tr>`).join('')}</table>`+
+ (all?`<p class="sum ok">${l}은 ${ns.join(', ')}로 모두 나누어떨어져요. ${ns.map(x=>`${l}=${x}×${l/x}`).join(', ')}.<br>${sm.length?`${l}보다 작은 ${m}의 배수는 공배수가 될 수 없어요: ${sm.slice(0,6).map(s=>{const x=ns.find(y=>s%y);return `${s}÷${x}은 나머지 ${s%x}`}).join(' / ')}${sm.length>6?' …':''}. 그래서 ${l}이 최소공배수예요!`:`${m} 자신이 이미 모든 수의 배수예요. 그래서 ${l}이 최소공배수예요!`}</p>`:'')+`</div>`+fin()}
+function rv6(x){S.v6[x]=1;if(C.l.a.every(y=>S.v6[y]))S.done[6]=1;render()}
+
+function ck(t){const g=t=='g',o=g?S.g:S.l,ns=C[t].a,A=g?gOf(ns):lOf(ns),a=+o.a;let f;
+ if(!a)f={ok:0,t:'숫자를 입력해 보세요.'};
+ else if(a==A){f={ok:1,t:`정답! ${A}`};S.done[g?3:5]=1}
+ else if(g)f={ok:0,t:ns.every(x=>x%a==0)?`${a}는 공약수이지만 더 큰 공약수가 있어요.`:`${a}는 공약수가 아니에요.`};
+ else f={ok:0,t:ns.every(x=>a%x==0)?`${a}는 공배수이지만 더 작은 공배수가 있어요.`:`${a}는 공배수가 아니에요.`};
+ o.f=f;render()}
+
+function go(d){S.step=Math.min(6,Math.max(1,S.step+d));render();scrollTo(0,0)}
+function render(){
+ $('#stepper').innerHTML=T.map((t,i)=>`<button class="st ${S.step==i+1?'on':''} ${S.done[i+1]?'dn':''}" onclick="S.step=${i+1};render()"><b>${S.done[i+1]?'✓':i+1}</b>${t}</button>`).join('');
+ $('#main').innerHTML=[0,r1,r2,r3,r4,r5,r6][S.step]();
+ $('#pv').disabled=S.step==1;$('#nx').disabled=S.step==6}
+render();
+</script>
+</body>
+</html>
